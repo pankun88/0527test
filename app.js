@@ -12,12 +12,13 @@ let state = {
 let isAdmin = false;
 
 const firebaseConfig = {
-  apiKey: "AIzaSyFakeKeyForJejuVolleyball2026",
-  authDomain: "jeju-volleyball.firebaseapp.com",
-  projectId: "jeju-volleyball-demo",
-  storageBucket: "jeju-volleyball-demo.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef123456"
+  apiKey: "AIzaSyBUOI6q3TT3hSsToq7jGoA3JtpVa1jMfDc",
+  authDomain: "test-jeju-volleyball.firebaseapp.com",
+  projectId: "test-jeju-volleyball",
+  storageBucket: "test-jeju-volleyball.firebasestorage.app",
+  messagingSenderId: "250248311823",
+  appId: "1:250248311823:web:3c2fc33653e55d6f749f7a",
+  measurementId: "G-4PR7VEG2LZ"
 };
 
 let db = null;
