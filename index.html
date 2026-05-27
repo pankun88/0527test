@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>제26회 제주특별자치도지사배 배구대회 대진표 시스템</title>
+  <meta name="description" content="제26회 제주특별자치도지사배 배구대회 동호인부 공식 요강을 준수하여 조별 리그 및 링크제 대진, 순위를 실시간 계산하는 대진표 관리 웹앱입니다.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons for clean SVG iconography -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-section">
+        <div class="brand-logo">V</div>
+        <div class="brand-title-wrap">
+          <h1>제주도지사배</h1>
+          <span>동호인부 배구대진표</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <li class="nav-item active" data-tab="rules-tab">
+          <button>
+            <i data-lucide="book-open"></i> 대회 요강 & 규정
+          </button>
+        </li>
+        <li class="nav-item" data-tab="teams-tab">
+          <button>
+            <i data-lucide="users"></i> 참가팀 & 엔트리 등록
+          </button>
+        </li>
+        <li class="nav-item" data-tab="prelims-tab">
+          <button>
+            <i data-lucide="grid"></i> 예선 순위 & 링크제
+          </button>
+        </li>
+        <li class="nav-item" data-tab="bracket-tab">
+          <button>
+            <i data-lucide="git-branch"></i> 결선 토너먼트
+          </button>
+        </li>
+        <li class="nav-item" data-tab="matches-tab">
+          <button>
+            <i data-lucide="play-circle"></i> 경기 매치 센터
+          </button>
+        </li>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="control-btn" id="theme-toggle">
+          <i data-lucide="sun" id="theme-icon"></i>
+          <span id="theme-text">라이트 모드</span>
+        </button>
+        <button class="control-btn" id="data-export-btn">
+          <i data-lucide="download"></i> 데이터 내보내기
+        </button>
+        <button class="control-btn admin-only" id="data-import-btn">
+          <i data-lucide="upload"></i> 데이터 가져오기
+        </button>
+        <input type="file" id="import-file" style="display: none;" accept=".json">
+        <button class="control-btn" id="print-btn">
+          <i data-lucide="printer"></i> 대진표 인쇄
+        </button>
+        <button class="control-btn admin-only" id="reset-all-btn" style="background-color: rgba(239,68,68,0.15); color: var(--danger); border-color: rgba(239,68,68,0.3);">
+          <i data-lucide="trash-2"></i> 전체 초기화
+        </button>
+        <button class="control-btn" id="admin-login-btn" style="background-color: rgba(48, 232, 191, 0.1); color: var(--accent-primary); border-color: rgba(48, 232, 191, 0.2);">
+          <i data-lucide="key" id="admin-key-icon"></i>
+          <span id="admin-login-text">관리자 로그인</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Container -->
+    <main class="main-content">
+      <!-- Top Bar / Header -->
+      <header class="top-bar">
+        <div class="page-title" style="display: flex; align-items: center; gap: 16px;">
+          <div>
+            <h2 id="current-tab-title">대회 요강 & 규정</h2>
+            <p id="current-tab-desc">대회 개요, 종목별 규격 및 공식 참가 자격 요건</p>
+          </div>
+          <span class="lock-badge" id="admin-status-badge">
+            <i data-lucide="lock" style="width:12px; height:12px;"></i> 관중 모드
+          </span>
+        </div>
+        
+        <div class="action-bar">
+          <div class="custom-select-wrapper">
+            <select class="custom-select" id="division-selector">
+              <option value="men_1">남자 1부 (일반부)</option>
+              <option value="men_2" selected>남자 2부 (동호인)</option>
+              <option value="women">여자부 (동호인)</option>
+            </select>
+            <i data-lucide="chevron-down" class="select-arrow"></i>
+          </div>
+          <button class="btn-primary admin-only" id="quick-add-btn">
+            <i data-lucide="plus-circle"></i> 팀 추가하기
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: Rules & Details -->
+      <section class="tab-panel active" id="rules-tab">
+        <div class="rules-grid">
+          <!-- Left side: Tournament Specs -->
+          <div class="card">
+            <h3 class="card-title"><i data-lucide="info"></i> 제26회 제주특별자치도지사배 배구대회 개요</h3>
+            <ul class="rules-text-list">
+              <li><strong>대회 기간 :</strong> 2026. 6. 20. ~ 21. / 6. 27. ~ 28. (4일간)</li>
+              <li><strong>대회 장소 :</strong> 사라봉다목적체육관</li>
+              <li><strong>주최 및 주관 :</strong> 제주특별자치도배구협회</li>
+              <li><strong>경기 규칙 :</strong> 대한배구협회 생활체육배구 <strong>9인제 경기규칙</strong> 적용</li>
+              <li><strong>세트 스코어 :</strong> 3세트 매치(1, 2세트 21점 / 3세트 15점), 2세트 선취팀 승리, 듀스제 적용</li>
+              <li><strong>순위결정방법 :</strong>
+                <ol style="margin-left: 20px; margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">
+                  <li><strong>승수 :</strong> 다승팀이 상위 순위</li>
+                  <li><strong>세트득실률 :</strong> (득세트 / 실세트) 높은 값이 상위 순위 (소수점 4자리 이하 절사)</li>
+                  <li><strong>대표자회의 :</strong> 두 팀이 동일할 경우 대표자회의 추첨결과 적용</li>
+                  <li><strong>점수득실률 :</strong> (득점 / 실점) 높은 값이 상위 순위 (소수점 4자리 이하 절사)</li>
+                </ol>
+              </li>
+            </ul>
+            
+            <div class="alert-box">
+              <i data-lucide="alert-triangle"></i>
+              <div class="alert-content">
+                <h4>기권 및 몰수 특약 사항</h4>
+                <p>기권 또는 몰수 경기가 있을 경우 승(2-0)은 인정되나 점수득실률 환산 시 해당 경기 결과는 반영하지 않습니다. 또한, 예선리그 승패 동률로 순위 결정 시 몰수팀과의 경기결과는 모두 제외하고 산출합니다.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side: Court Spec Visualizer -->
+          <div class="card">
+            <h3 class="card-title"><i data-lucide="layout"></i> 규격 정보 (<span id="court-division-title">남자 2부</span>)</h3>
+            <div class="court-container">
+              <svg viewBox="0 0 160 260" class="court-svg">
+                <!-- Outer Court Boundary -->
+                <rect x="15" y="15" width="130" height="230" class="court-rect" id="court-outer"></rect>
+                <!-- Center Net Line -->
+                <line x1="15" y1="130" x2="145" y2="130" class="court-center-line"></line>
+                <!-- Attack Line Top -->
+                <line x1="15" y1="95" x2="145" y2="95" class="court-lines" id="attack-line-top"></line>
+                <!-- Attack Line Bottom -->
+                <line x1="15" y1="165" x2="145" y2="165" class="court-lines" id="attack-line-bottom"></line>
+                <!-- Labels -->
+                <text x="80" y="70" class="court-text">A 코트</text>
+                <text x="80" y="195" class="court-text">B 코트</text>
+                <!-- Dimensions -->
+                <text x="80" y="13" class="court-dim-text" id="court-width-lbl">가로: 10.5m</text>
+                <text x="5" y="135" class="court-dim-text" style="writing-mode: tb;" id="court-length-lbl">세로: 21m</text>
+              </svg>
+            </div>
+            <div class="spec-list">
+              <div class="spec-item">
+                <span class="spec-label">네트 높이</span>
+                <span class="spec-value" id="net-height-val">2.35m</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">코트 면적</span>
+                <span class="spec-value" id="court-size-val">10.5m × 21m</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">엔트리 한도</span>
+                <span class="spec-value">최대 18명 (선수 15 / 감독 1 / 임원 2)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Team Roster Manager -->
+      <section class="tab-panel" id="teams-tab">
+        <div class="team-management-grid">
+          <!-- Add/Edit Team Form -->
+          <div class="card team-form-card admin-only">
+            <h3 class="card-title" id="form-card-title"><i data-lucide="user-plus"></i> 신규 참가팀 등록</h3>
+            <form id="team-form" onsubmit="return false;">
+              <input type="hidden" id="edit-team-id" value="">
+              <div class="form-group">
+                <label for="team-name-input">팀 이름</label>
+                <input type="text" id="team-name-input" class="form-input" placeholder="예: 한라배구클럽" required>
+              </div>
+              <div class="form-group">
+                <label for="team-color-input">유니폼 주요 색상</label>
+                <input type="text" id="team-color-input" class="form-input" placeholder="예: 네이비, 레드">
+              </div>
+              <div class="form-group">
+                <label for="team-coach-input">감독 성명</label>
+                <input type="text" id="team-coach-input" class="form-input" placeholder="감독 이름">
+              </div>
+              <div class="form-group">
+                <label>임원 성명 (최대 2명)</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="team-staff1-input" class="form-input" placeholder="임원 1">
+                  <input type="text" id="team-staff2-input" class="form-input" placeholder="임원 2">
+                </div>
+              </div>
+              <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn-primary" style="flex-grow: 1;" id="save-team-btn">
+                  <i data-lucide="check"></i> 등록 완료
+                </button>
+                <button type="button" class="btn-secondary" id="cancel-edit-btn" style="display: none;">
+                  취소
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Team List View -->
+          <div class="card" style="display: flex; flex-direction: column; gap: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px;">
+              <h3 class="card-title" style="margin-bottom: 0; border: none; padding: 0;">
+                <i data-lucide="list"></i> 등록된 참가팀 목록 (<span id="registered-teams-count">0</span>개 팀)
+              </h3>
+              <div class="alert-content" style="text-align: right; font-size: 0.8rem; color: var(--text-secondary);">
+                * 팀명을 선택하여 선수단 엔트리를 수정할 수 있습니다.
+              </div>
+            </div>
+            
+            <div class="team-list-container" id="team-list">
+              <!-- Dynamically populated team cards -->
+              <div class="alert-box info" style="grid-column: 1 / -1; margin-top: 0;">
+                <i data-lucide="info"></i>
+                <div class="alert-content">
+                  <h4>등록된 참가팀이 없습니다.</h4>
+                  <p>좌측의 입력 창 또는 우측 상단의 '팀 추가하기'를 이용하여 대회에 참가할 팀을 추가하세요.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Preliminaries Groupings & Standings -->
+      <section class="tab-panel" id="prelims-tab">
+        <div class="group-tabs-container" id="group-tabs">
+          <!-- Dynamically populated group buttons -->
+        </div>
+
+        <div class="group-stage-grid">
+          <!-- Standings Table -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 class="card-title" style="margin: 0; border: none; padding: 0;" id="standing-group-title">
+                  <i data-lucide="award"></i> 예선 순위표
+                </h3>
+                <button class="btn-secondary admin-only" id="resolve-tie-btn" style="padding: 6px 12px; font-size: 0.8rem;">
+                  <i data-lucide="git-merge"></i> 대표자회의 결과 기록
+                </button>
+              </div>
+
+              <div class="table-wrapper">
+                <table class="standings-table">
+                  <thead>
+                    <tr>
+                      <th class="rank-col">순위</th>
+                      <th class="team-name-col">팀명</th>
+                      <th class="num-col">경기</th>
+                      <th class="num-col">승</th>
+                      <th class="num-col">패</th>
+                      <th class="num-col">득세트</th>
+                      <th class="num-col">실세트</th>
+                      <th class="ratio-col">세트율</th>
+                      <th class="num-col">득점</th>
+                      <th class="num-col">실점</th>
+                      <th class="ratio-col">점수율</th>
+                    </tr>
+                  </thead>
+                  <tbody id="standings-tbody">
+                    <!-- Dynamically populated standings rows -->
+                  </tbody>
+                </table>
+              </div>
+              
+              <div class="alert-box info" style="margin-top: 0;">
+                <i data-lucide="help-circle"></i>
+                <div class="alert-content">
+                  <h4>순위결정기준 안내</h4>
+                  <p>본 순위표는 <strong>승수 ➔ 세트득실률 ➔ 대표자회의 추첨결과 ➔ 점수득실률</strong> 순으로 공식 자동 반영됩니다. 세트율이나 점수율이 동률일 경우 득실이 동일한 항목 간의 순위 변동은 대표자회의 등록 값을 이용해 최종 정렬됩니다.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Link System Graphical Layout -->
+          <div class="card">
+            <h3 class="card-title" id="visualizer-card-title"><i data-lucide="share-2"></i> 링크제 대진 구조</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px;" id="visualizer-desc">
+              링크제 조편성의 경우 각 팀은 연결선(대진)으로 표시된 상대와만 경기를 수행합니다.
+            </p>
+            <div class="link-graph-container">
+              <svg viewBox="0 0 300 300" class="link-graph-svg" id="link-graph-svg">
+                <!-- Nodes and edges will be populated dynamically -->
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Finals Bracket -->
+      <section class="tab-panel" id="bracket-tab">
+        <div class="card" style="margin-bottom: 24px;">
+          <h3 class="card-title"><i data-lucide="trending-up"></i> 결선 토너먼트 진출 규정</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">
+            예선이 종료되면 각 조의 <strong>1위와 2위 팀</strong>이 자동으로 본선 토너먼트에 시드 배정됩니다.<br>
+            대진 모드에 맞춰 대진 트리가 자동으로 갱신되며, 대진 카드를 클릭하면 본선 경기 점수를 입력할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="bracket-outer">
+          <div class="bracket-container" id="bracket-view">
+            <!-- Dynamically populated tournament bracket blocks -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Match Center -->
+      <section class="tab-panel" id="matches-tab">
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="sliders"></i> 필터 및 옵션</h3>
+          <div class="match-filter-bar">
+            <button class="group-tab-btn active" data-match-filter="all">전체 경기</button>
+            <button class="group-tab-btn" data-match-filter="prelim">예선전</button>
+            <button class="group-tab-btn" data-match-filter="final">결선 토너먼트</button>
+            <div style="flex-grow: 1;"></div>
+            <button class="btn-secondary admin-only" id="auto-schedule-btn">
+              <i data-lucide="refresh-cw"></i> 대진 경기 자동 생성
+            </button>
+          </div>
+        </div>
+
+        <div class="match-list" id="match-list-container" style="margin-top: 24px;">
+          <!-- Dynamically populated match list -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Score Entry -->
+  <div class="modal-overlay" id="score-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="score-modal-title">경기 결과 입력</h3>
+        <button class="icon-btn" onclick="closeModal('score-modal')">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="score-form" onsubmit="return false;">
+          <input type="hidden" id="score-match-id">
+          
+          <div class="score-entry-grid">
+            <!-- Team A Row -->
+            <div class="score-team-row">
+              <div class="score-team-lbl" id="score-teamA-name">팀 A</div>
+              <div class="score-inputs-row">
+                <div>
+                  <input type="number" id="set1-a" class="form-input score-set-input" min="0" required>
+                  <div class="score-set-title">1 세트</div>
+                </div>
+                <div>
+                  <input type="number" id="set2-a" class="form-input score-set-input" min="0" required>
+                  <div class="score-set-title">2 세트</div>
+                </div>
+                <div>
+                  <input type="number" id="set3-a" class="form-input score-set-input" min="0" value="0">
+                  <div class="score-set-title">3 세트</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Team B Row -->
+            <div class="score-team-row">
+              <div class="score-team-lbl" id="score-teamB-name">팀 B</div>
+              <div class="score-inputs-row">
+                <div>
+                  <input type="number" id="set1-b" class="form-input score-set-input" min="0" required>
+                  <div class="score-set-title">1 세트</div>
+                </div>
+                <div>
+                  <input type="number" id="set2-b" class="form-input score-set-input" min="0" required>
+                  <div class="score-set-title">2 세트</div>
+                </div>
+                <div>
+                  <input type="number" id="set3-b" class="form-input score-set-input" min="0" value="0">
+                  <div class="score-set-title">3 세트</div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Specific Options (Forfeits / Disqualification) -->
+            <div class="score-options">
+              <label class="checkbox-label">
+                <input type="checkbox" id="forfeit-a-chk">
+                <span id="forfeit-a-lbl">팀 A 기권/몰수 처리</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="forfeit-b-chk">
+                <span id="forfeit-b-lbl">팀 B 기권/몰수 처리</span>
+              </label>
+              
+              <div class="alert-box info" style="margin-top: 8px; padding: 10px 14px;">
+                <i data-lucide="info" style="width:18px; height:18px;"></i>
+                <div class="alert-content">
+                  <p style="font-size: 0.8rem; line-height: 1.3;">
+                    * 몰수/기권 처리 시, 상대 팀에게 2:0 승리(세트별 21:0)가 부여되나 이 득실은 점수비율 산출 시 합산되지 않습니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('score-modal')">취소</button>
+        <button class="btn-primary" id="save-score-btn">저장 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Roster Editor -->
+  <div class="modal-overlay" id="roster-modal">
+    <div class="modal-content" style="max-width: 750px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="roster-modal-title">선수단 엔트리 등록</h3>
+        <button class="icon-btn" onclick="closeModal('roster-modal')">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-box info" style="margin-top: 0; margin-bottom: 20px; padding: 12px 16px;">
+          <i data-lucide="user-check"></i>
+          <div class="alert-content">
+            <h4>엔트리 제출 규정</h4>
+            <p style="font-size: 0.85rem;">각 팀은 감독 1명, 임원 2명 이하, 선수 15명 이하(총 18명)로만 구성할 수 있습니다. 유니폼 배번은 1~99번 범위 내에서 입력해 주세요.</p>
+          </div>
+        </div>
+
+        <form id="roster-form" onsubmit="return false;">
+          <input type="hidden" id="roster-team-id">
+          
+          <div class="roster-grid">
+            <!-- Left side: Player 1-8 -->
+            <div class="roster-section">
+              <h4 class="roster-section-title">선수단 등록 (1~8)</h4>
+              <div id="player-inputs-group-1">
+                <!-- Dynamically populated inputs -->
+              </div>
+            </div>
+            
+            <!-- Right side: Player 9-15 -->
+            <div class="roster-section">
+              <h4 class="roster-section-title">선수단 등록 (9~15)</h4>
+              <div id="player-inputs-group-2">
+                <!-- Dynamically populated inputs -->
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('roster-modal')">취소</button>
+        <button class="btn-primary" id="save-roster-btn">저장 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Tie-breaker / Representative Meeting Override -->
+  <div class="modal-overlay" id="tiebreaker-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">대표자회의 결과 입력</h3>
+        <button class="icon-btn" onclick="closeModal('tiebreaker-modal')">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px;">
+          승수 및 세트득실률이 완벽히 동일하여 공식 순위를 결정할 수 없는 팀들이 감지되었습니다.<br>
+          요강 제2조 나항(순위결정방법)에 의거하여 대표자회의 추첨을 통해 정해진 최종 상위 팀을 직접 설정해 주시기 바랍니다.
+        </p>
+        
+        <div id="tiebreaker-forms-container" style="display: flex; flex-direction: column; gap: 16px;">
+          <!-- Dynamically populated selectors for tied teams -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('tiebreaker-modal')">취소</button>
+        <button class="btn-primary" id="save-tiebreaker-btn">우선순위 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Admin Login -->
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">관리자 로그인</h3>
+        <button class="icon-btn" onclick="closeModal('login-modal')">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="admin-passcode-input">관리자 비밀번호</label>
+          <input type="password" id="admin-passcode-input" class="form-input" placeholder="비밀번호 입력 (기본: jeju2026)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('login-modal')">취소</button>
+        <button class="btn-primary" id="login-submit-btn">로그인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
